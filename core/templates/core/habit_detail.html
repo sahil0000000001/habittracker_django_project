@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ habit.name }} - Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans p-8 max-w-4xl mx-auto">
+
+    <a href="{% url 'dashboard' %}" class="inline-flex items-center text-indigo-600 hover:text-indigo-800 font-semibold mb-6 transition">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to Dashboard
+    </a>
+    
+    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 mb-8 text-center relative">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-5">{{ habit.name }}</h1>
+        <div class="flex flex-wrap justify-center gap-4">
+            <span class="bg-indigo-100 text-indigo-800 px-5 py-2 rounded-full font-semibold shadow-sm border border-indigo-200">
+                🎯 Target: {{ habit.target_days }} Days
+            </span>
+            <span class="bg-emerald-100 text-emerald-800 px-5 py-2 rounded-full font-semibold shadow-sm border border-emerald-200">
+                🔥 Completed: {{ history.count }} Days
+            </span>
+        </div>
+        
+        <!-- Delete Button -->
+        <div class="mt-6">
+            <form action="{% url 'delete_habit' habit.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete this habit? All history will be lost.');">
+                {% csrf_token %}
+                <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-semibold underline">🗑️ Delete Habit</button>
+            </form>
+        </div>
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-800 mb-5">Your Journey & Notes</h2>
+    
+    <div class="space-y-4">
+        {% for log in history %}
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 transition hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-4">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-center min-w-[120px]">
+                    <span class="block text-xs text-indigo-500 font-bold uppercase tracking-wider">Date</span>
+                    <span class="block text-lg font-bold text-indigo-700">{{ log.date|date:"M d, Y" }}</span>
+                </div>
+                <div class="flex-1 w-full">
+                    {% if log.notes %}
+                        <p class="text-gray-600 italic bg-gray-50 p-4 rounded-lg border border-gray-100 relative">
+                            <span class="text-3xl text-gray-300 absolute top-1 left-2 font-serif">"</span>
+                            <span class="relative z-10 pl-4">{{ log.notes }}</span>
+                        </p>
+                    {% else %}
+                        <p class="text-gray-400 italic">✅ Completed, but no notes recorded.</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="bg-white p-10 rounded-xl shadow-sm border border-gray-200 text-center border-dashed border-2">
+                <p class="text-gray-500 text-lg">You haven't completed any days for this habit yet.</p>
+                <p class="text-gray-400 text-sm mt-1">Go back to the dashboard to start your streak!</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

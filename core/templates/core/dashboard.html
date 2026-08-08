@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Habit Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans p-8 max-w-4xl mx-auto">
+
+    <!-- Header with Logout -->
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-indigo-600">Welcome back, {{ username }}!</h1>
+        <form action="{% url 'logout' %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="text-sm font-semibold text-gray-500 hover:text-red-500 transition">Log Out</button>
+        </form>
+    </div>
+    
+    <!-- Add Habit Form -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-10">
+        <h3 class="text-lg font-bold mb-4 text-gray-700">➕ Add a New Habit</h3>
+        <form action="{% url 'add_habit' %}" method="POST" class="flex flex-col sm:flex-row gap-3">
+            {% csrf_token %}
+            <input type="text" name="name" placeholder="Habit Name (e.g., Run 5km)" required 
+                   class="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            
+            <input type="number" name="target_days" placeholder="Target Days" required 
+                   class="w-full sm:w-36 border border-gray-300 rounded-lg p-3 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            
+            <button type="submit" class="bg-indigo-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-indigo-700 transition">Create</button>
+        </form>
+    </div>
+
+    <h2 class="text-2xl font-bold text-gray-800 mb-5">Your Daily Habits</h2>
+    
+    <ul class="space-y-4">
+        {% for habit in habits %}
+            <li class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition hover:shadow-md">
+                
+                <div>
+                    <a href="{% url 'habit_detail' habit.id %}" class="text-xl font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+                        {{ habit.name }}
+                    </a> 
+                    <span class="text-sm text-gray-500 ml-2 font-medium bg-gray-100 px-2 py-1 rounded-full">Goal: {{ habit.target_days }} days</span>
+                    <span class="text-sm text-orange-600 ml-2 font-bold bg-orange-100 px-2 py-1 rounded-full">🔥 Streak: {{ habit.current_streak }}</span>
+                </div>
+                
+                {% if habit.today_log %}
+                    <div class="text-right w-full sm:w-auto">
+                        <p class="text-emerald-600 font-bold flex items-center sm:justify-end gap-1">🎉 Completed!</p>
+                        {% if habit.today_log.notes %}
+                            <p class="text-sm italic text-gray-500 mt-1">"{{ habit.today_log.notes }}"</p>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <form action="{% url 'check_in' habit.id %}" method="POST" class="flex gap-2 w-full sm:w-auto">
+                        {% csrf_token %}
+                        <input type="text" name="notes" placeholder="Notes for today? (optional)" 
+                               class="border border-gray-300 rounded-lg p-2 text-sm w-full sm:w-48 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                        
+                        <button type="submit" class="bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-emerald-600 transition whitespace-nowrap">✅ Check In</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% empty %}
+            <div class="bg-white p-10 rounded-xl shadow-sm border border-gray-200 text-center border-dashed border-2">
+                <p class="text-gray-500 text-lg">You don't have any habits yet.</p>
+                <p class="text-gray-400 text-sm mt-1">Use the form above to start building your routine!</p>
+            </div>
+        {% endfor %}
+    </ul>
+
+</body>
+</html>
